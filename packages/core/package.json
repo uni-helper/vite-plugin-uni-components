@@ -1,7 +1,7 @@
 {
   "name": "@uni-helper/vite-plugin-uni-components",
   "type": "module",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "packageManager": "pnpm@12.26.0",
   "description": "适用于 uni-app (Vue3) 的 unplugin-vue-components，按需自动导入组件",
   "author": "nei1ee",

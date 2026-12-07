@@ -44,6 +44,7 @@ pnpm release              # bumpp 升版本并打 tag；推送 v* tag 触发发�
 | `types.ts` | `Options`、`ComponentResolver`、`PublicPluginAPI` 等公共类型 |
 | `transformer.ts` | 变换调度：MagicString 上依次跑 component 与 directive 变换（后者需开 `directives` 选项），结果前置 `DISABLE_COMMENT` 防止同一文件被二次处理 |
 | `transforms/component.ts`、`transforms/directive.ts` | 实际的代码改写：从模板/脚本收集组件与指令使用点，插入对应 import |
+| `transforms/vapor.ts` | uni-app-x 蒸汽模式（`UNI_APP_X_DOM2`）：改写 SFC 源码，把导入插入 `<script setup>`。蒸汽模式在编译模板时解析组件，编译产物中没有 `_resolveComponent` |
 | `declaration.ts` | 生成并合并 `components.d.ts`（`GlobalComponents` / `GlobalDirectives`） |
 | `fs/glob.ts` | `searchComponents`：按 `dirs`/`globs` 扫描组件文件 |
 | `type-imports/` | 探测类型导入，补充进 dts |
@@ -55,6 +56,8 @@ pnpm release              # bumpp 升版本并打 tag；推送 v* tag 触发发�
 
 - dts 的类型入口缺省取 `['default']` 导出（`declaration.ts` 的 `stringifyComponentInfo`），这是针对 H5 端第三方组件的兼容行为，改 importName 逻辑前先理解它。
 - 同一文件的重复变换靠前置 `DISABLE_COMMENT` 标记拦截（`constants.ts`）。
+- 插件按 `UNI_APP_X_DOM2` 选择 `transform` 行为。值为 `true`（uni-app-x 蒸汽模式）时，插件设置 `enforce: 'pre'`，并改写 SFC 源码。其他情况下，插件设置 `enforce: 'post'`，并改写编译产物中的 `_resolveComponent`。蒸汽模式只识别 PascalCase 标签。小写标签可能命中内置组件，插件不处理。
+- 检测到 `UNI_APP_X` 时，`extensions` 的默认值是 `['vue', 'uvue']`。同名组件中，`.uvue` 优先于 `.vue`。
 - uni-ui resolver 特意跳过 `UniLayout` 组件名，兼容 vite-plugin-uni-layouts。
 - 插件必须注册在 `Uni()` 之前，README 与在线文档均有强调，属对外契约。
 

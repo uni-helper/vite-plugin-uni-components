@@ -45,6 +45,25 @@ export default defineConfig({
 
 📖 完整配置项请阅读[在线文档](https://uni-helper.js.org/vite-plugin-uni-components)，通用配置项可参考 [unplugin-vue-components 文档](https://github.com/unplugin/unplugin-vue-components)。
 
+## uni-app-x
+
+插件支持 uni-app-x 蒸汽模式和 `uvue` 文件。
+
+插件检测到 `UNI_APP_X` 时，默认扫描扩展名是 `['vue', 'uvue']`。同名组件中，`.uvue` 优先。
+
+蒸汽模式在编译模板时解析组件。编译产物中没有 `_resolveComponent`，插件无法改写。因此插件使用 `enforce: 'pre'`，把导入插入 `<script setup>`。`lang="ts"` 同样适用。
+
+蒸汽模式只识别 PascalCase 标签：
+
+```html
+<ChildCard /> <!-- 自动导入 -->
+<child-card /> <!-- 不自动导入：小写标签可能命中内置组件，请使用 easycom 或手动导入 -->
+```
+
+`directives` 选项只在 VDOM 模式生效。
+
+`components.d.ts` 中的 `.uvue` 类型是 `typeof import('xxx.uvue')`。TypeScript 需要 `*.uvue` 的模块声明。请在 `shims-vue.d.ts` 中添加 `declare module '*.uvue'`。否则该类型无法解析。
+
 ## 从 UI 库导入
 
 内置以下 UI 库的 resolver，从 `@uni-helper/vite-plugin-uni-components/resolvers` 导入：

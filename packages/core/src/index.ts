@@ -1,15 +1,19 @@
 import type { Plugin } from 'vite'
 import type { Options, PublicPluginAPI } from './types'
 import { existsSync } from 'node:fs'
+import process from 'node:process'
 import chokidar from 'chokidar'
 import { createFilter } from 'vite'
 import { Context } from './context'
-import { shouldTransform, stringifyComponentImport } from './utils'
+import transformVaporSFC from './transforms/vapor'
+import { parseId, shouldTransform, stringifyComponentImport } from './utils'
 
 export default function VitePluginComponents(options: Options = {}): Plugin & { api: PublicPluginAPI } {
+  // uni-app-x 蒸汽模式在编译模板时解析组件。导入必须先于 uni 的 uvue 编译器。
+  const vapor = process.env.UNI_APP_X_DOM2 === 'true'
   const filter = createFilter(
     options.include || [
-      /\.vue($|\?)/,
+      /\.(vue|uvue)($|\?)/,
     ],
     options.exclude || [/[\\/]node_modules[\\/]/, /[\\/]\.git[\\/]/, /[\\/]\.nuxt[\\/]/],
   )
@@ -17,7 +21,7 @@ export default function VitePluginComponents(options: Options = {}): Plugin & { 
 
   return {
     name: 'vite-plugin-uni-components',
-    enforce: 'post',
+    enforce: vapor ? 'pre' : 'post',
     api: {
       async findComponent(name, filename) {
         return await ctx.findComponent(name, 'component', filename
@@ -50,6 +54,16 @@ export default function VitePluginComponents(options: Options = {}): Plugin & { 
       ctx.setupViteServer(server)
     },
     async transform(code, id) {
+      if (vapor) {
+        const { path, query } = parseId(id)
+        // The change applies to the whole SFC only. Skip `?vue&type=` sub requests.
+        if (Object.keys(query).length)
+          return null
+        const result = await transformVaporSFC(code, path, ctx)
+        if (result)
+          ctx.generateDeclaration()
+        return result
+      }
       if (!shouldTransform(code) || !filter(id))
         return null
       try {

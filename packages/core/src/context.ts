@@ -197,8 +197,11 @@ export class Context {
           return
         }
         if (this._componentNameMap[name] && !this.options.allowOverrides) {
-          console.warn(`[vite-plugin-uni-components] component "${name}"(${path}) has naming conflicts with other components, ignored.`)
-          return
+          // uni-app-x 中，同名 .uvue 优先于 .vue。
+          if (!(path.endsWith('.uvue') && !this._componentNameMap[name].from.endsWith('.uvue'))) {
+            console.warn(`[vite-plugin-uni-components] component "${name}"(${path}) has naming conflicts with other components, ignored.`)
+            return
+          }
         }
 
         this._componentNameMap[name] = {

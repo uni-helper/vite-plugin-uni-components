@@ -1,5 +1,6 @@
 import type { ComponentResolver, ComponentResolverObject, Options, ResolvedOptions } from './types'
 import { join, resolve } from 'node:path'
+import process from 'node:process'
 import { slash, toArray } from '@antfu/utils'
 import { isPackageExists } from 'local-pkg'
 import { detectTypeImports } from './type-imports/detect'
@@ -46,6 +47,9 @@ function resolveGlobsExclude(root: string, glob: string): string {
 export function resolveOptions(options: Options, root: string): ResolvedOptions {
   const resolved = Object.assign({}, defaultOptions, options) as ResolvedOptions
   resolved.resolvers = normalizeResolvers(resolved.resolvers)
+  // uni-app-x 使用 .uvue 编写 App 组件。.vue 仍然可用。
+  if (options.extensions === undefined && process.env.UNI_APP_X === 'true')
+    resolved.extensions = ['vue', 'uvue']
   resolved.extensions = toArray(resolved.extensions)
 
   if (resolved.globs) {

@@ -88,7 +88,8 @@ export interface Options {
 
   /**
    * Valid file extensions for components.
-   * @default ['vue']
+   *
+   * The default is `['vue', 'uvue']` in uni-app-x. It is `'vue'` in other projects.
    */
   extensions?: string | string[]
 

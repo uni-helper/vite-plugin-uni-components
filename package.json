@@ -2,19 +2,7 @@
   "name": "monorepo",
   "version": "0.4.1",
   "private": true,
-  "packageManager": "pnpm@12.16.1",
-  "devEngines": {
-    "runtime": {
-      "name": "node",
-      "version": "26",
-      "onFail": "warn"
-    },
-    "packageManager": {
-      "name": "pnpm",
-      "version": "12.16.1",
-      "onFail": "warn"
-    }
-  },
+  "packageManager": "pnpm@12.26.0",
   "scripts": {
     "dev": "pnpm -r --filter=./packages/* --parallel run dev",
     "build": "rimraf packages/*/dist --glob && pnpm -r --filter=./packages/* run build && pnpm -r run build-post",
